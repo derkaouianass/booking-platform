@@ -8,7 +8,9 @@
   "scripts": {
     "db:up": "docker compose up -d postgres redis",
     "db:down": "docker compose down",
-    "dev": "pnpm --filter @booking/api dev",
+    "dev": "pnpm --parallel --filter @booking/api --filter @booking/web dev",
+    "dev:api": "pnpm --filter @booking/api dev",
+    "dev:web": "pnpm --filter @booking/web dev",
     "seed": "pnpm --filter @booking/api seed",
     "migrate": "pnpm --filter @booking/api migrate",
     "build": "pnpm -r build",
