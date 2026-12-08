@@ -1,0 +1,15 @@
+{
+  "name": "booking-platform",
+  "private": true,
+  "description": "Appointment booking SaaS (Morocco first): modular monolith, phase 1",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "dev": "pnpm --filter @booking/api dev"
+  },
+  "packageManager": "pnpm@10.28.0"
+}
