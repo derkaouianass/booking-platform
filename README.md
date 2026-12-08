@@ -27,23 +27,55 @@
 4. **الحجز بدون حساب**: يتحقق الزبون من رقمه برمز OTP، وتُوحَّد الأرقام المغربية إلى صيغة E.164 (`0612345678` ← `+212612345678`).
 5. **الأسعار بالسنتيم** (`price_cents`، العملة `MAD`)، ويُحفظ سعر الخدمة في الحجز وقت إنشائه.
 
-## التشغيل
+## التشغيل المحلي
 
-```bash
-# المتطلبات: Node 22.12+، pnpm 10، PostgreSQL 16 (أو Docker)
+### المتطلبات
+- Node.js 22.12 أو أحدث، وpnpm 10 (`corepack enable` ثم `corepack prepare pnpm@10.28.0 --activate`)
+- Docker Desktop لتشغيل PostgreSQL وRedis، أو PostgreSQL مثبت على جهازك
+
+### البدء السريع على Windows (PowerShell)
+
+```powershell
+git clone https://github.com/derkaouianass/booking-platform.git
+cd booking-platform
 pnpm install
-docker compose up -d postgres redis
-pnpm build && DATABASE_URL=postgres://booking:booking@localhost:5432/booking pnpm --filter @booking/api start
+copy .env.example .env
+pnpm db:up        # يشغل PostgreSQL على المنفذ 5433 وRedis (Docker Desktop يجب أن يكون مفتوحا)
+pnpm seed         # ينشئ محلا تجريبيا: salon-demo
+pnpm dev          # يشغل الخادم ويعيد تشغيله تلقائيا عند كل تعديل
 ```
 
-أو كل شيء عبر Docker: `docker compose up -d --build` ثم `curl localhost:3000/health`.
+ثم افتح في المتصفح:
+- http://localhost:3000/health
+- http://localhost:3000/v1/public/tenants/salon-demo
+
+على macOS أو Linux نفس الأوامر، مع `cp .env.example .env` بدل `copy`.
+
+### ملاحظات
+- **PostgreSQL في Docker يعمل على المنفذ 5433** وليس 5432، حتى لا يتعارض مع PostgreSQL مثبت مسبقا على الجهاز. هذا التعارض هو سبب خطأ `password authentication failed for user "postgres"`.
+- **تستعمل PostgreSQL مثبتا على جهازك بدل Docker؟** ضع اسم المستخدم وكلمة المرور والمنفذ الصحيحة في `DATABASE_URL` و`TEST_DATABASE_URL` داخل ملف `.env`، ثم أنشئ قاعدة `booking` قبل التشغيل.
+- يُقرأ ملف `.env` تلقائيا، ومتغيرات البيئة الفعلية لها الأولوية عليه.
+- رمز OTP يظهر في سجل الخادم (لا يُرسل عبر واتساب بعد). رقم صاحب المحل التجريبي: `0600000001`.
+- الأفضل استعمال `git clone` بدل تحميل ملف ZIP، حتى تحصل على التحديثات بـ `git pull`.
 
 ### الاختبارات
 
-```bash
-# تحتاج PostgreSQL على localhost، وتنشئ قاعدة booking_test من الصفر في كل تشغيل
-TEST_DATABASE_URL=postgres://booking:booking@localhost:5432/booking_test pnpm test
+```powershell
+pnpm test   # يحذف قاعدة booking_test ويعيد إنشاءها في كل تشغيل
 ```
+
+### الأوامر المتاحة
+
+| الأمر | الوظيفة |
+|---|---|
+| `pnpm db:up` / `pnpm db:down` | تشغيل أو إيقاف PostgreSQL وRedis في Docker |
+| `pnpm dev` | تشغيل الخادم مع إعادة التشغيل التلقائي |
+| `pnpm seed` | إنشاء المحل التجريبي (لا يكرره إن كان موجودا) |
+| `pnpm migrate` | تطبيق ترحيلات قاعدة البيانات يدويا (الخادم يطبقها عند بدايته) |
+| `pnpm test` | الاختبارات |
+| `pnpm build` | بناء نسخة الإنتاج |
+
+تشغيل كل شيء داخل Docker (كما على الخادم): `docker compose up -d --build`.
 
 ## واجهة البرمجة (v1)
 

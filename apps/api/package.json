@@ -5,10 +5,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
-    "dev": "tsc -p tsconfig.build.json && (tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --watch dist/main.js)",
-    "migrate": "node dist/shared/database/migrate.js",
+    "dev": "tsc -p tsconfig.build.json && concurrently -k -n tsc,api -c blue,green \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch dist/main.js\"",
+    "migrate": "tsc -p tsconfig.build.json && node dist/shared/database/migrate.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "tsc -p tsconfig.build.json && node dist/scripts/seed.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -31,6 +32,7 @@
     "@types/node": "^22.0.0",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "concurrently": "^10.1.0",
     "supertest": "^7.3.2",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
