@@ -28,7 +28,10 @@ services:
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me}
       OTP_PEPPER: ${OTP_PEPPER:-dev-only-pepper-change-me}
-      OTP_SENDER: ${OTP_SENDER:-console}
+      MESSAGING_PROVIDER: ${MESSAGING_PROVIDER:-console}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      SMS_PROVIDER: ${SMS_PROVIDER:-none}
       TZ: UTC
     ports: ["3000:3000"]
     depends_on:

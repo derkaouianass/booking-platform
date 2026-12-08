@@ -1,7 +1,7 @@
 {
   "name": "@booking/api",
   "version": "0.1.0",
-  "description": "Booking platform API: modular monolith (Identity, Business, Availability, Booking)",
+  "description": "Booking platform API: modular monolith (Identity, Business, Availability, Booking, Notifications)",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
