@@ -312,10 +312,12 @@ export default function BookingFlow({ page, lang }: { page: PublicPage; lang: La
         </>
       )}
 
-      <footer className="footer">
-        {/* Free plan: "Book via ..." links back to us. Hide it for paid plans once Billing exists. */}
-        <a href="/">{t.poweredBy} <strong>{BRAND_NAME}</strong></a>
-      </footer>
+      {tenant.showBranding !== false && (
+        <footer className="footer">
+          {/* Free plan: "Book via ..." links back to us. Paid plans hide it. */}
+          <a href="/">{t.poweredBy} <strong>{BRAND_NAME}</strong></a>
+        </footer>
+      )}
     </main>
   );
 }

@@ -43,3 +43,27 @@ describe('Moroccan mobile numbers', () => {
     expect(isMoroccanMobile(n)).toBe(true));
   it.each(['0512345678', '061234567', '+33612345678', 'abc'])('rejects %s', (n) => expect(isMoroccanMobile(n)).toBe(false));
 });
+
+describe('dashboard time helpers', () => {
+  it('converts the shop wall clock to UTC, before and after Morocco left summer time', async () => {
+    const { zonedToUtc, minutesOfDay, localDateOf } = await import('../lib/format');
+    expect(zonedToUtc('2026-12-14', '09:30', 'Africa/Casablanca').toISOString()).toBe('2026-12-14T09:30:00.000Z');
+    expect(zonedToUtc('2026-05-12', '09:00', 'Africa/Casablanca').toISOString()).toBe('2026-05-12T08:00:00.000Z');
+    expect(zonedToUtc('2026-07-01', '00:00', 'Europe/Paris').toISOString()).toBe('2026-06-30T22:00:00.000Z');
+    expect(minutesOfDay('2026-05-12T08:00:00Z', 'Africa/Casablanca')).toBe(540);
+    expect(localDateOf('2026-06-30T22:30:00Z', 'Europe/Paris')).toBe('2026-07-01');
+  });
+  it('does calendar math on local dates', async () => {
+    const { isoWeekday, shiftDays, startOfWeek } = await import('../lib/format');
+    expect(isoWeekday('2026-12-14')).toBe(1);
+    expect(isoWeekday('2026-12-13')).toBe(7);
+    expect(shiftDays('2026-12-30', 3)).toBe('2027-01-02');
+    expect(startOfWeek('2026-12-13')).toBe('2026-12-07');
+    expect(startOfWeek('2026-12-14')).toBe('2026-12-14');
+  });
+  it('shows Moroccan numbers in the local format', async () => {
+    const { displayPhone, whatsappLink } = await import('../lib/format');
+    expect(displayPhone('+212612345678')).toBe('0612345678');
+    expect(whatsappLink('+212612345678')).toBe('https://wa.me/212612345678');
+  });
+});

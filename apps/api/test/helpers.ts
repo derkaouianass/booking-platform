@@ -5,6 +5,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/bootstrap.js';
 import { OtpSender } from '../src/modules/identity/otp-sender.js';
+import { DatabaseService } from '../src/shared/database/database.service.js';
 import { ChannelError, SendResult, SmsChannel, TemplateMessage, WhatsAppChannel } from '../src/shared/messaging/channels.js';
 
 @Injectable()
@@ -92,6 +93,8 @@ export async function seedShop(app: INestApplication, otp: CapturingOtpSender, s
   const auth = { Authorization: `Bearer ${owner.token}` };
   const slug = `salon-test-${Date.now().toString(36)}-${slugSeq++}`;
   const tenant = (await http().post('/v1/tenants').set(auth).send({ slug, name: 'صالون أمين' }).expect(201)).body;
+  // The free plan allows one staff member: shops with a team are on the "team" plan.
+  if (staffNames.length > 1) await setPlan(app, tenant.id, 'team');
   const service = (await http().post(`/v1/tenants/${tenant.id}/services`).set(auth)
     .send({ name: 'حلاقة', durationMinutes: 30, priceCents: 5000 }).expect(201)).body;
   const staff = [];
@@ -103,4 +106,9 @@ export async function seedShop(app: INestApplication, otp: CapturingOtpSender, s
     staff.push(s);
   }
   return { owner, auth, tenant, service, staff, slug };
+}
+
+/** Billing does not exist yet: tests change a shop's plan directly in the database. */
+export async function setPlan(app: INestApplication, tenantId: string, plan: 'free' | 'pro' | 'team') {
+  await app.get(DatabaseService).query('UPDATE business.tenants SET plan = $2 WHERE id = $1', [tenantId, plan]);
 }

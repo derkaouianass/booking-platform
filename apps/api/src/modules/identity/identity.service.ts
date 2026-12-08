@@ -97,6 +97,41 @@ export class IdentityService {
     return rows[0]?.role ?? null;
   }
 
+  /** Every shop this user belongs to, with the role there. */
+  async memberships(userId: string): Promise<{ tenantId: string; role: Role }[]> {
+    return this.db.query(
+      `SELECT tenant_id AS "tenantId", role FROM identity.memberships WHERE user_id = $1 ORDER BY created_at`, [userId]);
+  }
+
+  /** The user with this phone, created if needed (an owner adds a staff member before that person ever logs in). */
+  async ensureUser(q: Queryable, rawPhone: string): Promise<{ userId: string; phone: string }> {
+    const phone = normalizePhone(rawPhone);
+    const { rows } = await q.query(
+      `INSERT INTO identity.users (phone) VALUES ($1)
+       ON CONFLICT (phone) DO UPDATE SET phone = EXCLUDED.phone RETURNING id`, [phone]);
+    return { userId: rows[0].id, phone };
+  }
+
+  async phonesOf(userIds: string[]): Promise<Map<string, string>> {
+    if (!userIds.length) return new Map();
+    const rows = await this.db.query<{ id: string; phone: string }>(
+      'SELECT id, phone FROM identity.users WHERE id = ANY($1::uuid[])', [userIds]);
+    return new Map(rows.map((r) => [r.id, r.phone]));
+  }
+
+  /** Lets a staff member log in to the dashboard. Never downgrades an owner. */
+  async addStaffMembership(q: Queryable, userId: string, tenantId: string) {
+    await q.query(
+      `INSERT INTO identity.memberships (user_id, tenant_id, role) VALUES ($1, $2, 'staff')
+       ON CONFLICT (user_id, tenant_id) DO NOTHING`, [userId, tenantId]);
+  }
+
+  /** Removes a staff login (the owner's membership is never touched). */
+  async removeStaffMembership(q: Queryable, userId: string, tenantId: string) {
+    await q.query(
+      `DELETE FROM identity.memberships WHERE user_id = $1 AND tenant_id = $2 AND role = 'staff'`, [userId, tenantId]);
+  }
+
   /** Accepts a transaction client so a caller can create a tenant and its owner atomically. */
   async addMembership(q: Queryable, userId: string, tenantId: string, role: Role) {
     await q.query(
