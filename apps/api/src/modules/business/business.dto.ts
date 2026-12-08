@@ -9,6 +9,12 @@ export class CreateTenantDto {
   slug: string;
   @IsString() @IsNotEmpty() @MaxLength(120) name: string;
   @IsOptional() @IsString() timezone?: string;
+  /** Signup from the dashboard: the owner also works in the shop and gets a staff row with default hours. */
+  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(120) ownerDisplayName?: string;
+}
+
+export class UpdateTenantDto {
+  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(120) name?: string;
 }
 
 export class CreateServiceDto {
@@ -20,6 +26,16 @@ export class CreateServiceDto {
 export class CreateStaffDto {
   @IsString() @IsNotEmpty() @MaxLength(120) displayName: string;
   @IsArray() @ArrayUnique() @IsUUID('all', { each: true }) serviceIds: string[];
+  /** Optional: lets this staff member log in to the dashboard with this phone (sees their own calendar only). */
+  @IsOptional() @IsString() @MaxLength(30) phone?: string;
+}
+
+export class UpdateStaffDto {
+  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(120) displayName?: string;
+  @IsOptional() @IsArray() @ArrayUnique() @IsUUID('all', { each: true }) serviceIds?: string[];
+  @IsOptional() @IsBoolean() active?: boolean;
+  /** Empty string removes the staff member's dashboard access. */
+  @IsOptional() @IsString() @MaxLength(30) phone?: string;
 }
 
 export class WorkingHoursEntryDto {
@@ -40,5 +56,9 @@ export class CreateTimeOffDto {
 }
 
 export class UpdateServiceDto {
+  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(120) name?: string;
+  @IsOptional() @IsInt() @Min(5) @Max(600) durationMinutes?: number;
+  @IsOptional() @IsInt() @Min(0) priceCents?: number;
+  /** false hides the service from the booking page (bookings keep their history). */
   @IsOptional() @IsBoolean() active?: boolean;
 }

@@ -30,8 +30,10 @@ export interface BookingSnapshot {
 
 export type BookingCreated = DomainEvent<'BookingCreated', BookingSnapshot>;
 export type BookingCancelled = DomainEvent<'BookingCancelled', BookingSnapshot & { cancelledBy: 'customer' | 'business' }>;
+/** Moved to another time and/or staff member. Same booking id: reminders are re-planned. */
+export type BookingRescheduled = DomainEvent<'BookingRescheduled', BookingSnapshot & { previousStartsAt: string }>;
 export type ReminderDue = DomainEvent<'ReminderDue', BookingSnapshot & { leadTime: '24h' | '2h' }>;
 
-export type AppEvent = BookingCreated | BookingCancelled | ReminderDue;
+export type AppEvent = BookingCreated | BookingCancelled | BookingRescheduled | ReminderDue;
 export type AppEventType = AppEvent['type'];
 export type EventOf<T extends AppEventType> = Extract<AppEvent, { type: T }>;

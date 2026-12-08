@@ -6,6 +6,8 @@ export interface Tenant {
   timezone: string;
   currency: string;
   locale: string;
+  /** Free plan: "Book via ..." footer. Paid plans hide it. */
+  showBranding?: boolean;
 }
 export interface Service {
   id: string;

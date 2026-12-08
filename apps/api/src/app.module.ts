@@ -1,6 +1,7 @@
 import { Controller, Get, Module } from '@nestjs/common';
 import { DatabaseModule } from './shared/database/database.module.js';
 import { EventsModule } from './shared/events/events.module.js';
+import { AnalyticsModule } from './modules/analytics/analytics.module.js';
 import { AvailabilityModule } from './modules/availability/availability.module.js';
 import { BookingModule } from './modules/booking/booking.module.js';
 import { BusinessModule } from './modules/business/business.module.js';
@@ -16,7 +17,7 @@ class HealthController {
 @Module({
   imports: [
     DatabaseModule, EventsModule, MessagingModule,
-    IdentityModule, BusinessModule, AvailabilityModule, BookingModule, NotificationsModule,
+    IdentityModule, BusinessModule, AvailabilityModule, BookingModule, NotificationsModule, AnalyticsModule,
   ],
   controllers: [HealthController],
 })

@@ -33,6 +33,7 @@ export class ReminderService implements OnModuleInit, OnApplicationBootstrap, On
   onModuleInit() {
     this.bus.subscribe('BookingCreated', (e) => this.schedule(e.tenantId, e.payload));
     this.bus.subscribe('BookingCancelled', (e) => this.cancel(e.tenantId, e.payload));
+    this.bus.subscribe('BookingRescheduled', (e) => this.reschedule(e.tenantId, e.payload));
   }
 
   /** Plans the 24h and 2h reminders for a new booking. */
@@ -46,6 +47,30 @@ export class ReminderService implements OnModuleInit, OnApplicationBootstrap, On
          ON CONFLICT (booking_id, kind) DO NOTHING`,
         [tenantId, b.bookingId, p.kind, b.customerPhone, JSON.stringify(b), p.sendAt, p.expiresAt]);
     }
+  }
+
+  /**
+   * The booking moved: plan both reminders again for the new time (a reminder
+   * already sent for the old time is sent again for the new one). A reminder
+   * whose time has passed for the new slot is cancelled.
+   */
+  async reschedule(tenantId: string, b: BookingSnapshot, now = new Date()): Promise<void> {
+    const plans = planReminders(new Date(b.startsAt), now);
+    for (const p of plans) {
+      await this.db.query(
+        `INSERT INTO notifications.scheduled_messages
+           (tenant_id, booking_id, kind, recipient, payload, send_at, expires_at, next_attempt_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $6)
+         ON CONFLICT (booking_id, kind) DO UPDATE SET
+           payload = EXCLUDED.payload, send_at = EXCLUDED.send_at, expires_at = EXCLUDED.expires_at,
+           next_attempt_at = EXCLUDED.next_attempt_at, status = 'pending', attempts = 0,
+           channel = NULL, provider_message_id = NULL, last_error = NULL, sent_at = NULL, updated_at = now()`,
+        [tenantId, b.bookingId, p.kind, b.customerPhone, JSON.stringify(b), p.sendAt, p.expiresAt]);
+    }
+    const planned = plans.map((p) => p.kind);
+    await this.db.query(
+      `UPDATE notifications.scheduled_messages SET status = 'cancelled', updated_at = now()
+       WHERE booking_id = $1 AND status = 'pending' AND NOT (kind = ANY($2::text[]))`, [b.bookingId, planned]);
   }
 
   /**
