@@ -1,0 +1,108 @@
+/** Arabic first. French is available with ?lang=fr. */
+export type Lang = 'ar' | 'fr';
+
+export function pickLang(value: unknown): Lang {
+  return value === 'fr' ? 'fr' : 'ar';
+}
+
+const ar = {
+  dir: 'rtl',
+  bookAt: 'احجز موعدك في',
+  stepService: 'اختر الخدمة',
+  stepStaff: 'مع من؟',
+  anyStaff: 'أي موظف متاح',
+  anyStaffHint: 'أقرب وقت ممكن',
+  stepDay: 'اختر اليوم',
+  stepTime: 'اختر الوقت',
+  today: 'اليوم',
+  tomorrow: 'غدا',
+  noSlots: 'لا توجد أوقات متاحة في هذا اليوم. جرب يوما آخر.',
+  loading: 'جار التحميل...',
+  stepPhone: 'رقم هاتفك',
+  nameLabel: 'الاسم (اختياري)',
+  namePlaceholder: 'مثال: يوسف',
+  phoneLabel: 'رقم الهاتف',
+  phoneHint: 'سنرسل لك رمز تحقق من 6 أرقام. لا حاجة لإنشاء حساب.',
+  phoneInvalid: 'أدخل رقم هاتف مغربي صحيح، مثل 0612345678',
+  sendCode: 'أرسل رمز التحقق',
+  stepCode: 'أدخل رمز التحقق',
+  codeSentTo: 'أرسلنا رمزا إلى',
+  devCodeHint: 'وضع التجربة: لا يُرسل الرمز فعليا، وقد كتبناه لك في الخانة. الرمز هو',
+  confirm: 'تأكيد الحجز',
+  changeNumber: 'تغيير الرقم',
+  resend: 'إعادة إرسال الرمز',
+  codeInvalid: 'الرمز غير صحيح أو انتهت صلاحيته',
+  slotTaken: 'سبقك شخص إلى هذا الوقت. اختر وقتا آخر من فضلك.',
+  genericError: 'حدث خطأ، حاول مرة أخرى.',
+  networkError: 'تعذر الاتصال بالخادم. تأكد من اتصالك وحاول مجددا.',
+  back: 'رجوع',
+  change: 'تغيير',
+  summary: 'ملخص الحجز',
+  with: 'مع',
+  doneTitle: 'تم تأكيد حجزك',
+  doneText: 'ستصلك رسالة تذكير على واتساب قبل الموعد.',
+  cancelBooking: 'إلغاء الحجز',
+  cancelled: 'تم إلغاء الحجز.',
+  bookAnother: 'حجز موعد آخر',
+  poweredBy: 'احجز عبر',
+  notFoundTitle: 'لم نجد هذا المحل',
+  notFoundText: 'تأكد من الرابط، أو اسأل صاحب المحل عن رابط الحجز الصحيح.',
+  apiDown: 'الخادم غير متاح حاليا. حاول بعد قليل.',
+  noServices: 'لا توجد خدمات متاحة للحجز حاليا.',
+  otherLang: 'Français',
+} as const;
+
+type Dict = { [K in keyof typeof ar]: string };
+
+const fr: Dict = {
+  dir: 'ltr',
+  bookAt: 'Réservez chez',
+  stepService: 'Choisissez la prestation',
+  stepStaff: 'Avec qui ?',
+  anyStaff: 'Peu importe',
+  anyStaffHint: 'Le premier disponible',
+  stepDay: 'Choisissez le jour',
+  stepTime: "Choisissez l'heure",
+  today: "Aujourd'hui",
+  tomorrow: 'Demain',
+  noSlots: 'Aucun créneau libre ce jour-là. Essayez un autre jour.',
+  loading: 'Chargement...',
+  stepPhone: 'Votre téléphone',
+  nameLabel: 'Nom (facultatif)',
+  namePlaceholder: 'Ex : Youssef',
+  phoneLabel: 'Numéro de téléphone',
+  phoneHint: 'Nous vous envoyons un code à 6 chiffres. Pas besoin de compte.',
+  phoneInvalid: 'Entrez un numéro marocain valide, ex. 0612345678',
+  sendCode: 'Recevoir le code',
+  stepCode: 'Entrez le code',
+  codeSentTo: 'Code envoyé au',
+  devCodeHint: 'Mode test : le code n’est pas vraiment envoyé, nous l’avons rempli pour vous. Code :',
+  confirm: 'Confirmer la réservation',
+  changeNumber: 'Changer de numéro',
+  resend: 'Renvoyer le code',
+  codeInvalid: 'Code incorrect ou expiré',
+  slotTaken: "Ce créneau vient d'être pris. Choisissez-en un autre.",
+  genericError: 'Une erreur est survenue, réessayez.',
+  networkError: 'Impossible de joindre le serveur. Vérifiez votre connexion.',
+  back: 'Retour',
+  change: 'Modifier',
+  summary: 'Récapitulatif',
+  with: 'avec',
+  doneTitle: 'Réservation confirmée',
+  doneText: 'Vous recevrez un rappel WhatsApp avant le rendez-vous.',
+  cancelBooking: 'Annuler la réservation',
+  cancelled: 'Réservation annulée.',
+  bookAnother: 'Nouvelle réservation',
+  poweredBy: 'Réservez via',
+  notFoundTitle: 'Établissement introuvable',
+  notFoundText: "Vérifiez le lien ou demandez le bon lien à l'établissement.",
+  apiDown: 'Le serveur est indisponible pour le moment. Réessayez bientôt.',
+  noServices: 'Aucune prestation disponible pour le moment.',
+  otherLang: 'العربية',
+};
+
+export const dictionaries: Record<Lang, Dict> = { ar, fr };
+export type { Dict };
+
+/** Product name shown in the free-plan footer ("احجز عبر ..."). */
+export const BRAND_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || 'Mawid';
