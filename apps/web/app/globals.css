@@ -98,3 +98,4 @@ input.code { font-size: 1.6rem; letter-spacing: .5em; text-align: center; font-v
   .slots { grid-template-columns: repeat(5, 1fr); }
   .grid { grid-template-columns: repeat(3, 1fr); }
 }
+.devcode { font-size: 1.1rem; letter-spacing: .15em; }
