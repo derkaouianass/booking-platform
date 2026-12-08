@@ -20,6 +20,12 @@ export interface BookingSnapshot {
   startsAt: string; // ISO-8601 UTC
   endsAt: string;   // ISO-8601 UTC
   timezone: string; // tenant IANA timezone, for rendering messages
+  // Display data so listeners (Notifications, Analytics) need no synchronous lookups.
+  tenantName: string;
+  tenantSlug: string;
+  locale: string;   // tenant locale, e.g. ar-MA, fr-MA
+  serviceName: string;
+  staffName: string;
 }
 
 export type BookingCreated = DomainEvent<'BookingCreated', BookingSnapshot>;

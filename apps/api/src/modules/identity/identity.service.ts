@@ -4,7 +4,7 @@ import { createHmac, randomInt, timingSafeEqual } from 'crypto';
 import { config } from '../../config.js';
 import { DatabaseService, Queryable } from '../../shared/database/database.service.js';
 import { normalizePhone } from '../../shared/phone.js';
-import { OtpSender } from './otp-sender.js';
+import { OtpSendOptions, OtpSender } from './otp-sender.js';
 
 export type Role = 'owner' | 'staff';
 export interface AuthUser { userId: string; phone: string }
@@ -24,7 +24,7 @@ export class IdentityService {
     return createHmac('sha256', config.otpPepper).update(`${phone}:${code}`).digest('hex');
   }
 
-  async requestOtp(rawPhone: string): Promise<{ phone: string; expiresInSeconds: number }> {
+  async requestOtp(rawPhone: string, opts: OtpSendOptions = { locale: 'ar' }): Promise<{ phone: string; expiresInSeconds: number }> {
     const phone = normalizePhone(rawPhone);
     const [{ count }] = await this.db.query<{ count: number }>(
       `SELECT count(*)::int AS count FROM identity.otp_challenges
@@ -40,7 +40,7 @@ export class IdentityService {
        VALUES ($1, $2, now() + make_interval(secs => $3))`,
       [phone, this.hash(phone, code), config.otpTtlSeconds],
     );
-    await this.sender.send(phone, code);
+    await this.sender.send(phone, code, opts);
     return { phone, expiresInSeconds: config.otpTtlSeconds };
   }
 

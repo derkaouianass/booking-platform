@@ -11,9 +11,18 @@
 | Identity | رموز OTP عبر الهاتف، الجلسات (JWT)، أدوار المالك والموظف | `identity` |
 | Business | المحلات (Tenants)، الخدمات، الموظفون، ساعات العمل، العطل | `business` |
 | Availability | حساب الأوقات المتاحة من ساعات العمل والعطل والحجوزات | (يقرأ فقط) |
-| Booking | إنشاء الحجز وإلغاؤه، تقويم المالك | `booking` |
+| Booking | إنشاء الحجز وإلغاؤه، تقويم المالك، جدول Outbox للأحداث | `booking` |
+| Notifications | تذكيرات واتساب قبل الموعد بـ 24 ساعة وبساعتين، مع SMS احتياطي. تستمع للأحداث فقط | `notifications` |
 
 ناقل أحداث داخلي (`EventBus`) يطلق `BookingCreated` و`BookingCancelled`. الوحدات تعتمد على الواجهة المجردة فقط، فيمكن استبدال التنفيذ بـ RabbitMQ أو NATS لاحقا دون لمس أي وحدة.
+
+### الرسائل (واتساب وSMS)
+
+- `shared/messaging`: واجهتان `WhatsAppChannel` و`SmsChannel`، وخدمة `Messenger` تجرب واتساب أولا ثم SMS إن رفض واتساب الرسالة. الاختبارات تستعمل قنوات وهمية في الذاكرة.
+- **OTP**: قالب مصادقة واتساب مع زر نسخ الرمز. يقبل الطلب `locale` (`ar` أو `fr`) و`channel` (`whatsapp` أو `sms`). إن فشلت كل القنوات يرجع `503 OTP_NOT_DELIVERED`.
+- **التذكيرات**: عند `BookingCreated` تُسجَّل رسالتان في `notifications.scheduled_messages`، ويرسلهما مُرسِل دوري في وقتهما. عند `BookingCancelled` تُلغى الرسائل المعلقة، فالحجز الملغى لا يصله أي تذكير. الحجز قبل أقل من 24 ساعة يصله تذكير الساعتين فقط. التذكير المتأخر جدا (بعد توقف الخادم مثلا) يُعلَّم `expired` ولا يُرسل. الأخطاء المؤقتة تُعاد حتى 5 مرات.
+- **لا ضياع للأحداث**: الحجز وحدثه يُكتبان في نفس المعاملة (`booking.outbox`)، ثم يُنشر الحدث ولا يُعلَّم منشورا إلا بعد نجاح كل المستمعين. المستمعون متساوو الأثر (Idempotent).
+- خطوات إعداد حساب Meta والقوالب بالعربية والدارجة والفرنسية: [docs/whatsapp-setup.md](docs/whatsapp-setup.md).
 
 ## القرارات التقنية الأساسية
 
@@ -49,7 +58,7 @@ TEST_DATABASE_URL=postgres://booking:booking@localhost:5432/booking_test pnpm te
 
 | الطريقة | المسار | الوصف |
 |---|---|---|
-| POST | `/v1/auth/otp/request` | إرسال رمز إلى الهاتف (3 طلبات كحد أقصى كل 10 دقائق) |
+| POST | `/v1/auth/otp/request` | إرسال رمز عبر واتساب أو SMS (`channel`, `locale` اختياريان؛ 3 طلبات كحد أقصى كل 10 دقائق) |
 | POST | `/v1/auth/otp/verify` | التحقق وإرجاع رمز الجلسة |
 | POST | `/v1/tenants` | إنشاء محل (المستخدم الحالي يصبح المالك) |
 | POST | `/v1/tenants/:id/services` | إضافة خدمة (المدة والسعر) |
@@ -65,7 +74,7 @@ TEST_DATABASE_URL=postgres://booking:booking@localhost:5432/booking_test pnpm te
 
 ## الخطوات التالية المقترحة
 
-1. وحدة Notifications: مرسل OTP وتذكيرات واتساب (24 ساعة وساعتان) عبر WhatsApp Business Cloud API، مع جدول Outbox لضمان عدم ضياع الأحداث.
+1. إعداد حساب Meta والقوالب (انظر [docs/whatsapp-setup.md](docs/whatsapp-setup.md))، ثم Webhook حالات واتساب وربط مزود SMS.
 2. صفحة الحجز العامة ولوحة التحكم بـ Next.js (PWA، بالعربية والفرنسية).
 3. حجز مؤقت للموعد في Redis أثناء إتمام الحجز، وحدود الطلبات على مستوى الـ Gateway.
 4. صلاحيات الموظف (رؤية تقويمه فقط).
