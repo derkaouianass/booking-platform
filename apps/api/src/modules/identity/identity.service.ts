@@ -24,7 +24,7 @@ export class IdentityService {
     return createHmac('sha256', config.otpPepper).update(`${phone}:${code}`).digest('hex');
   }
 
-  async requestOtp(rawPhone: string): Promise<{ phone: string; expiresInSeconds: number }> {
+  async requestOtp(rawPhone: string): Promise<{ phone: string; expiresInSeconds: number; devCode?: string }> {
     const phone = normalizePhone(rawPhone);
     const [{ count }] = await this.db.query<{ count: number }>(
       `SELECT count(*)::int AS count FROM identity.otp_challenges
@@ -41,6 +41,10 @@ export class IdentityService {
       [phone, this.hash(phone, code), config.otpTtlSeconds],
     );
     await this.sender.send(phone, code);
+    // Local development only: nothing is really sent, so hand the code to the booking page.
+    if (this.sender.isDevSender && !config.isProduction) {
+      return { phone, expiresInSeconds: config.otpTtlSeconds, devCode: code };
+    }
     return { phone, expiresInSeconds: config.otpTtlSeconds };
   }
 

@@ -27,6 +27,7 @@ export default function BookingFlow({ page, lang }: { page: PublicPage; lang: La
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
+  const [devCode, setDevCode] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [cancelled, setCancelled] = useState(false);
@@ -71,8 +72,10 @@ export default function BookingFlow({ page, lang }: { page: PublicPage; lang: La
     if (!isMoroccanMobile(phone)) return setError(t.phoneInvalid);
     setBusy(true);
     try {
-      await apiCall('/auth/otp/request', { method: 'POST', body: { phone } });
-      setCode('');
+      const res = await apiCall<{ devCode?: string }>('/auth/otp/request', { method: 'POST', body: { phone } });
+      // Local development only: the API hands back the code because nothing is really sent.
+      setDevCode(res.devCode ?? null);
+      setCode(res.devCode ?? '');
       setStep('code');
     } catch (e) {
       setError(messageFor(e));
@@ -299,7 +302,7 @@ export default function BookingFlow({ page, lang }: { page: PublicPage; lang: La
                 </form>
               ) : (
                 <CodeForm
-                  t={t} phone={phone} code={code} setCode={setCode} busy={busy} error={error}
+                  t={t} phone={phone} code={code} setCode={setCode} devCode={devCode} busy={busy} error={error}
                   onSubmit={verifyAndBook} onResend={sendCode}
                   onChangeNumber={() => { setError(null); setStep('phone'); }}
                 />
@@ -392,14 +395,16 @@ function SlotPicker(props: {
 }
 
 function CodeForm(props: {
-  t: (typeof dictionaries)['ar']; phone: string; code: string; setCode: (c: string) => void;
+  t: (typeof dictionaries)['ar']; phone: string; code: string; setCode: (c: string) => void; devCode: string | null;
   busy: boolean; error: string | null; onSubmit: () => void; onResend: () => void; onChangeNumber: () => void;
 }) {
   const { t } = props;
   return (
     <form onSubmit={(e) => { e.preventDefault(); props.onSubmit(); }}>
       <p>{t.codeSentTo} <bdi dir="ltr">{props.phone}</bdi></p>
-      {process.env.NODE_ENV === 'development' && <p className="hint">{t.devCodeHint}</p>}
+      {props.devCode && (
+        <p className="hint">{t.devCodeHint} <strong dir="ltr" className="devcode">{props.devCode}</strong></p>
+      )}
       <label className="field">
         <span>{t.stepCode}</span>
         <input
